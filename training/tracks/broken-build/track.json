@@ -1,0 +1,109 @@
+{
+  "$schema": "../track.schema.json",
+  "id": "broken-build",
+  "title": "Broken build",
+  "summary": "PR #42 fails the TypeScript build. Agents investigate it, automate the investigation, and fix it under plan approval.",
+  "readme": "README.md",
+  "goatApp": {
+    "repo": "copilot-co/goat-app",
+    "ref": "main",
+    "requires": []
+  },
+  "environments": [
+    "codespaces",
+    "docker",
+    "fork"
+  ],
+  "requiredTools": [
+    {
+      "id": "node",
+      "version": ">=20"
+    },
+    {
+      "id": "gh",
+      "for": "branches, PRs, CI logs"
+    },
+    {
+      "id": "copilot-cli",
+      "version": ">=1.0.113",
+      "for": "agents, /fleet, /orchestrate, dynamic workflows"
+    },
+    {
+      "id": "copilot-app",
+      "for": "Exercise 2C Projects"
+    },
+    {
+      "id": "gh-aw",
+      "for": "Exercise 3A agentic workflow"
+    }
+  ],
+  "requiredFeatures": [
+    "copilot-automations",
+    "copilot-projects",
+    "usage-based-billing"
+  ],
+  "secrets": [
+    {
+      "name": "COPILOT_GITHUB_TOKEN",
+      "setBy": "gh aw secrets bootstrap",
+      "exercise": 3
+    }
+  ],
+  "repoSettings": {
+    "actions": true,
+    "issues": true
+  },
+  "labels": [],
+  "scenario": [
+    {
+      "type": "branch-pr",
+      "from": "scenario/files",
+      "branch": "scenario/pr-42-checkout-refactor",
+      "commit": "Checkout refactor: represent order totals as Money",
+      "title": "Checkout refactor",
+      "body": "scenario/PR_BODY.md"
+    }
+  ],
+  "exercises": [
+    {
+      "n": 1,
+      "title": "Approaches to agent coordination",
+      "guide": "exercises/01-approaches-to-agent-coordination.md",
+      "solution": "solutions/exercise-1"
+    },
+    {
+      "n": 2,
+      "title": "Coordinating multiple agents",
+      "guide": "exercises/02-coordinating-multiple-agents.md",
+      "solution": "solutions/exercise-2"
+    },
+    {
+      "n": 3,
+      "title": "Automating workflows",
+      "guide": "exercises/03-automating-workflows.md",
+      "solution": "solutions/exercise-3"
+    },
+    {
+      "n": 4,
+      "title": "Guardrails and human control",
+      "guide": "exercises/04-guardrails-and-human-control.md",
+      "solution": "solutions/exercise-4"
+    },
+    {
+      "n": 5,
+      "title": "Design and run your agent system",
+      "guide": "exercises/05-design-your-agent-system.md",
+      "solution": "solutions/exercise-5"
+    }
+  ],
+  "catchUp": {
+    "exclude": [
+      "README.md",
+      "automations/"
+    ]
+  },
+  "fix": {
+    "from": "scenario/fix",
+    "onto": "branch-pr"
+  }
+}

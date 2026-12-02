@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/copilot-co/offering-orchestration-test/tracks/track.schema.json",
+  "title": "GOAT exercise track",
+  "description": "Describes one exercise track: how to set up a learner's goat-app copy, which guides and solutions to publish, and what the environment needs. Paths are relative to the track folder unless noted.",
+  "type": "object",
+  "required": ["id", "title", "summary", "goatApp", "environments", "requiredTools", "scenario", "exercises"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "Matches the folder name under tracks/." },
+    "title": { "type": "string" },
+    "summary": { "type": "string", "description": "One sentence for a track picker." },
+    "readme": { "type": "string", "description": "Track overview guide.", "default": "README.md" },
+    "goatApp": {
+      "type": "object",
+      "required": ["repo", "ref"],
+      "additionalProperties": false,
+      "properties": {
+        "repo": { "type": "string", "description": "owner/name of the app template." },
+        "ref": { "type": "string" },
+        "requires": {
+          "type": "array",
+          "items": { "enum": ["react-storefront"] },
+          "description": "App capabilities the track depends on. Tooling should refuse the track when goat-app lacks one."
+        }
+      }
+    },
+    "environments": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "enum": ["codespaces", "docker", "fork"] }
+    },
+    "requiredTools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "enum": ["node", "gh", "copilot-cli", "copilot-app", "gh-aw", "playwright"] },
+          "version": { "type": "string" },
+          "for": { "type": "string" }
+        }
+      }
+    },
+    "requiredFeatures": {
+      "type": "array",
+      "items": { "enum": ["copilot-automations", "copilot-projects", "usage-based-billing", "rulesets"] }
+    },
+    "secrets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "setBy", "exercise"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "setBy": { "type": "string" },
+          "exercise": { "type": "integer", "minimum": 0, "maximum": 5 }
+        }
+      }
+    },
+    "repoSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "actions": { "type": "boolean" },
+        "issues": { "type": "boolean" }
+      }
+    },
+    "labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "color"],
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "color": { "type": "string", "pattern": "^[0-9a-fA-F]{6}$" },
+          "description": { "type": "string" }
+        }
+      }
+    },
+    "scenario": {
+      "type": "array",
+      "description": "Setup steps, run in order on a fresh goat-app copy.",
+      "items": {
+        "type": "object",
+        "required": ["type", "from"],
+        "additionalProperties": false,
+        "properties": {
+          "type": { "enum": ["overlay", "assets", "issues", "branch-pr"] },
+          "from": { "type": "string" },
+          "to": { "type": "string", "description": "assets only: target folder in the app. Defaults to the app root." },
+          "commit": { "type": "string", "description": "overlay, assets, branch-pr: commit message." },
+          "branch": { "type": "string", "description": "branch-pr only." },
+          "title": { "type": "string", "description": "branch-pr only: pull request title." },
+          "body": { "type": "string", "description": "branch-pr only: file with the pull request body." }
+        }
+      }
+    },
+    "exercises": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "required": ["n", "title", "guide", "solution"],
+        "additionalProperties": false,
+        "properties": {
+          "n": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "title": { "type": "string" },
+          "guide": { "type": "string" },
+          "solution": { "type": "string" },
+          "sharedSkills": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Folders under shared/skills/ that this exercise installs into .github/skills/."
+          },
+          "remove": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "App paths that this exercise's solution deletes. Catch-up removes them after copying."
+          }
+        }
+      }
+    },
+    "catchUp": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "exclude": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "fix": {
+      "type": "object",
+      "required": ["from"],
+      "additionalProperties": false,
+      "description": "Reference repair for the scenario, applied at the end of exercise 5.",
+      "properties": {
+        "from": { "type": "string" },
+        "onto": { "enum": ["main", "branch-pr"], "default": "main" }
+      }
+    }
+  }
+}

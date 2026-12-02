@@ -1,0 +1,9 @@
+{
+  "tracks": [
+    {
+      "id": "broken-build",
+      "title": "Broken build",
+      "default": true
+    }
+  ]
+}
